@@ -481,3 +481,44 @@ body {
     align-self: center;
   }
 }
+
+/* ===== Alerta de retrasos (modelo de ML en Streamlit) ===== */
+.simulador {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #E2E8F0;
+}
+
+.simulador-titulo {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0 0 6px;
+}
+
+.simulador-texto {
+  font-size: 14px;
+  color: #64748B;
+  line-height: 1.4;
+  margin: 0 0 14px;
+}
+
+.simulador iframe {
+  width: 100%;
+  height: 1150px;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+}
+
+.simulador-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #2563EB;
+}
+
+@media (min-width: 900px) {
+  .simulador iframe {
+    height: 950px;
+  }
+}
