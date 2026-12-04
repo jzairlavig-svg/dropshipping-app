@@ -2,11 +2,13 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563EB" />
   <title>Estado de mi pedido</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <div class="phone">
@@ -25,21 +27,21 @@
       </div>
     </main>
 
-    <nav class="tabbar">
+    <nav class="tabbar" aria-label="Menú principal">
       <a href="registrar-pedido.html" class="tab">
-        <span class="icon">＋</span>
+        <span class="icon" aria-hidden="true">＋</span>
         <span>Registrar</span>
       </a>
       <a href="mis-pedidos.html" class="tab">
-        <span class="icon">≡</span>
+        <span class="icon" aria-hidden="true">≡</span>
         <span>Mis Pedidos</span>
       </a>
       <a href="detalle-de-pedido.html" class="tab">
-        <span class="icon">▤</span>
+        <span class="icon" aria-hidden="true">▤</span>
         <span>Detalle</span>
       </a>
-      <a href="estado-de-mi-pedido.html" class="tab active">
-        <span class="icon">◎</span>
+      <a href="estado-de-mi-pedido.html" class="tab active" aria-current="page">
+        <span class="icon" aria-hidden="true">◎</span>
         <span>Estado</span>
       </a>
     </nav>
@@ -56,6 +58,8 @@
     };
 
     const hoy = new Date("2026-09-12");
+
+    document.getElementById("producto-nombre").textContent = pedidoCliente.producto;
 
     const secuencia = [
       { clave: "En proceso", titulo: "Pedido enviado al proveedor" },
@@ -75,7 +79,7 @@
       if (i === indiceActual) clase += " completado actual";
       div.className = clase;
       div.innerHTML = `
-        <div class="paso-punto">${i < indiceActual || i === indiceActual ? "✓" : ""}</div>
+        <div class="paso-punto">${i <= indiceActual ? "✓" : ""}</div>
         <div>
           <div class="paso-texto-titulo">${paso.titulo}</div>
           ${i === indiceActual ? '<div class="paso-texto-sub">Estado actual</div>' : ""}
