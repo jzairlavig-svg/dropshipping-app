@@ -2,34 +2,37 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563EB" />
   <title>Detalle de pedido</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <div class="phone">
     <main class="content" id="contenido-detalle">
       <a href="mis-pedidos.html" class="back-link">&larr; Mis pedidos</a>
-      <p style="color:#64748B; font-size:14px;">Selecciona un pedido desde "Mis Pedidos" para ver su detalle.</p>
+      <h1 class="title">Detalle de pedido</h1>
+      <p class="label-muted">Selecciona un pedido desde <a href="mis-pedidos.html">Mis Pedidos</a> para ver su detalle.</p>
     </main>
 
-    <nav class="tabbar">
+    <nav class="tabbar" aria-label="Menú principal">
       <a href="registrar-pedido.html" class="tab">
-        <span class="icon">＋</span>
+        <span class="icon" aria-hidden="true">＋</span>
         <span>Registrar</span>
       </a>
       <a href="mis-pedidos.html" class="tab">
-        <span class="icon">≡</span>
+        <span class="icon" aria-hidden="true">≡</span>
         <span>Mis Pedidos</span>
       </a>
-      <a href="detalle-de-pedido.html" class="tab active">
-        <span class="icon">▤</span>
+      <a href="detalle-de-pedido.html" class="tab active" aria-current="page">
+        <span class="icon" aria-hidden="true">▤</span>
         <span>Detalle</span>
       </a>
       <a href="estado-de-mi-pedido.html" class="tab">
-        <span class="icon">◎</span>
+        <span class="icon" aria-hidden="true">◎</span>
         <span>Estado</span>
       </a>
     </nav>
@@ -41,10 +44,42 @@
     const id = params.get("id");
     const contenido = document.getElementById("contenido-detalle");
 
+    // Evita que un texto escrito por el usuario rompa la página
+    function escapar(texto) {
+      return String(texto ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      }[c]));
+    }
+
+    // Muestra un monto con 2 decimales, aunque venga vacío o como texto
+    function dinero(valor) {
+      const n = parseFloat(valor);
+      return isNaN(n) ? "—" : "$" + n.toFixed(2);
+    }
+
+    function actualizarSaldo(pedidoActual) {
+      const saldo = calcularSaldoPendiente(
+        pedidoActual.precioTotal,
+        pedidoActual.montoAdelantado,
+        pedidoActual.pagado
+      );
+      const el = document.getElementById("saldo-pendiente");
+      el.textContent = saldo === null ? "Datos incompletos" : "$" + saldo.toFixed(2);
+    }
+
+    function marcarBotonPagado(btn) {
+      btn.textContent = "Pagado ✓";
+      btn.style.background = "#16A34A";
+      btn.disabled = true;
+      btn.style.cursor = "default";
+    }
+
     if (id) {
       const pedido = obtenerPedidoPorId(id);
 
       if (pedido) {
+        const estado = calcularEstadoDemora(pedido.fechaPedido, pedido.proveedor, pedido.estadoActual, new Date());
+
         contenido.innerHTML = `
           <a href="mis-pedidos.html" class="back-link">&larr; Mis pedidos</a>
           <h1 class="title">Detalle de pedido</h1>
@@ -52,19 +87,23 @@
           <div class="card">
             <div class="row-info">
               <span class="label-muted">Cliente</span>
-              <span class="value">${pedido.cliente}</span>
+              <span class="value">${escapar(pedido.cliente)}</span>
             </div>
             <div class="row-info">
               <span class="label-muted">Producto</span>
-              <span class="value">${pedido.producto}</span>
+              <span class="value">${escapar(pedido.producto)}</span>
             </div>
             <div class="row-info">
               <span class="label-muted">Proveedor</span>
-              <span class="value">${pedido.proveedor}</span>
+              <span class="value">${escapar(pedido.proveedor)}</span>
             </div>
             <div class="row-info">
               <span class="label-muted">Fecha del pedido</span>
-              <span class="value">${pedido.fechaPedido || "sin fecha"}</span>
+              <span class="value">${escapar(pedido.fechaPedido || "sin fecha")}</span>
+            </div>
+            <div class="row-info">
+              <span class="label-muted">Estado</span>
+              <span class="value">${escapar(pedido.estadoActual)} · ${escapar(estado)}</span>
             </div>
           </div>
 
@@ -72,11 +111,11 @@
             <h2 class="card-title">Resumen financiero</h2>
             <div class="row-info">
               <span class="label-muted">Precio total</span>
-              <span class="value">$${pedido.precioTotal.toFixed(2)}</span>
+              <span class="value">${dinero(pedido.precioTotal)}</span>
             </div>
             <div class="row-info">
               <span class="label-muted">Monto adelantado</span>
-              <span class="value">$${pedido.montoAdelantado.toFixed(2)}</span>
+              <span class="value">${dinero(pedido.montoAdelantado)}</span>
             </div>
             <div class="saldo-box">
               <span class="saldo-label">Saldo pendiente</span>
@@ -84,35 +123,28 @@
             </div>
           </div>
 
-          <button id="btn-pagado" type="button" class="btn-primary">
-            ${pedido.pagado ? "Pagado ✓" : "Marcar como pagado"}
-          </button>
+          <button id="btn-pagado" type="button" class="btn-primary">Marcar como pagado</button>
         `;
-
-        function actualizarSaldo(pedidoActual) {
-          const saldo = calcularSaldoPendiente(
-            pedidoActual.precioTotal,
-            pedidoActual.montoAdelantado,
-            pedidoActual.pagado
-          );
-          const el = document.getElementById("saldo-pendiente");
-          el.textContent = saldo === null ? "Datos incompletos" : "$" + saldo.toFixed(2);
-        }
 
         actualizarSaldo(pedido);
 
         const btn = document.getElementById("btn-pagado");
         if (pedido.pagado) {
-          btn.style.background = "#16A34A";
+          marcarBotonPagado(btn);
         }
         btn.addEventListener("click", () => {
           const actualizado = actualizarPedido(pedido.id, { pagado: true });
-          actualizarSaldo(actualizado);
-          btn.textContent = "Pagado ✓";
-          btn.style.background = "#16A34A";
+          if (actualizado) {
+            actualizarSaldo(actualizado);
+            marcarBotonPagado(btn);
+          }
         });
       } else {
-        contenido.innerHTML = '<a href="mis-pedidos.html" class="back-link">&larr; Mis pedidos</a><p style="color:#64748B; font-size:14px;">No se encontró ese pedido.</p>';
+        contenido.innerHTML = `
+          <a href="mis-pedidos.html" class="back-link">&larr; Mis pedidos</a>
+          <h1 class="title">Detalle de pedido</h1>
+          <p class="label-muted">No se encontró ese pedido. Vuelve a <a href="mis-pedidos.html">Mis Pedidos</a> y elige otro.</p>
+        `;
       }
     }
   </script>
