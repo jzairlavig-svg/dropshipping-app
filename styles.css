@@ -1,36 +1,82 @@
+/* =========================================================
+   Estilos generales (responsive, mobile first)
+   Celular: hasta 599px · Tablet: 600px a 899px
+   Escritorio: desde 900px · Escritorio ancho: desde 1100px
+   ========================================================= */
+
+:root {
+  --azul: #2563EB;
+  --azul-oscuro: #1D4ED8;
+  --azul-claro: #EFF6FF;
+  --texto: #0F172A;
+  --texto-suave: #64748B;
+  --gris: #94A3B8;
+  --borde: #E2E8F0;
+  --fondo: #F1F5F9;
+  --fondo-suave: #F8FAFC;
+  --blanco: #FFFFFF;
+  --naranja: #F97316;
+  --naranja-claro: #FFF7ED;
+  --rojo: #DC2626;
+  --radio: 10px;
+  --sombra: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
 * {
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
-  font-family: 'Inter', sans-serif;
-  background: #F1F5F9;
-  display: flex;
-  justify-content: center;
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+  display: flex;
+  justify-content: center;
+  line-height: 1.4;
+}
+
+img,
+iframe {
+  max-width: 100%;
+}
+
+/* ---------- Contenedor tipo app ---------- */
 .phone {
   width: 100%;
   max-width: 420px;
   min-height: 100vh;
-  background: #FFFFFF;
+  min-height: 100dvh;
+  background: var(--blanco);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
 .content {
+  flex: 1;
+  width: 100%;
   padding: 24px 20px 16px;
 }
 
 .title {
   font-size: 24px;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--texto);
   margin: 0 0 20px;
 }
 
+.subtitle {
+  font-size: 14px;
+  color: var(--texto-suave);
+  margin: -12px 0 20px;
+}
+
+/* ---------- Formulario ---------- */
 .form {
   display: flex;
   flex-direction: column;
@@ -44,6 +90,7 @@ body {
 
 .row .field {
   flex: 1;
+  min-width: 0; /* evita que los campos se salgan de la pantalla */
 }
 
 .field {
@@ -55,28 +102,37 @@ body {
 .field label {
   font-size: 13px;
   font-weight: 500;
-  color: #64748B;
+  color: var(--texto-suave);
 }
 
 .field input,
 .field select {
-  font-family: 'Inter', sans-serif;
-  font-size: 16px;
-  color: #0F172A;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px; /* tamaño cómodo para el dedo */
+  font-family: inherit;
+  font-size: 16px; /* 16px evita el zoom automático en iPhone */
+  color: var(--texto);
   padding: 10px 12px;
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--borde);
   border-radius: 8px;
   outline: none;
-  background: #FFFFFF;
+  background: var(--blanco);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.field input::placeholder {
+  color: var(--gris);
 }
 
 .field input:focus,
 .field select:focus {
-  border-color: #2563EB;
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
 .saldo-box {
-  background: #EFF6FF;
+  background: var(--azul-claro);
   border-radius: 8px;
   padding: 12px 16px;
   display: flex;
@@ -87,7 +143,7 @@ body {
 .saldo-label {
   font-size: 13px;
   font-weight: 700;
-  color: #2563EB;
+  color: var(--azul);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
@@ -95,30 +151,57 @@ body {
 .saldo-monto {
   font-size: 22px;
   font-weight: 700;
-  color: #2563EB;
+  color: var(--azul);
+}
+
+.saldo-nota {
+  font-size: 12px;
+  color: var(--rojo);
+}
+
+.saldo-nota:empty {
+  display: none;
 }
 
 .btn-primary {
-  font-family: 'Inter', sans-serif;
+  font-family: inherit;
   font-size: 16px;
   font-weight: 600;
-  color: #FFFFFF;
-  background: #2563EB;
+  color: var(--blanco);
+  background: var(--azul);
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radio);
   padding: 14px;
+  min-height: 48px;
   margin-top: 8px;
   cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
 }
 
 .btn-primary:hover {
-  background: #1D4ED8;
+  background: var(--azul-oscuro);
 }
 
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+/* Contorno visible al navegar con teclado */
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.45);
+  outline-offset: 2px;
+}
+
+/* ---------- Menú de pestañas (abajo en celular) ---------- */
 .tabbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
   display: flex;
-  border-top: 1px solid #E2E8F0;
-  padding: 10px 0 14px;
+  background: var(--blanco);
+  border-top: 1px solid var(--borde);
+  padding: 10px 0 calc(14px + env(safe-area-inset-bottom));
 }
 
 .tab {
@@ -128,9 +211,14 @@ body {
   align-items: center;
   gap: 4px;
   text-decoration: none;
-  color: #94A3B8;
+  color: var(--gris);
   font-size: 12px;
   font-weight: 500;
+  transition: color 0.15s;
+}
+
+.tab:hover {
+  color: var(--texto-suave);
 }
 
 .tab .icon {
@@ -139,21 +227,26 @@ body {
 }
 
 .tab.active {
-  color: #2563EB;
+  color: var(--azul);
 }
 
+/* ---------- Detalle de pedido ---------- */
 .back-link {
   display: inline-block;
   font-size: 14px;
-  color: #64748B;
+  color: var(--texto-suave);
   text-decoration: none;
   margin-bottom: 12px;
 }
 
+.back-link:hover {
+  color: var(--azul);
+}
+
 .card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 10px;
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
   padding: 16px;
   margin-bottom: 16px;
 }
@@ -161,7 +254,7 @@ body {
 .card-title {
   font-size: 13px;
   font-weight: 700;
-  color: #64748B;
+  color: var(--texto-suave);
   text-transform: uppercase;
   margin: 0 0 12px;
 }
@@ -169,8 +262,9 @@ body {
 .row-info {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   padding: 6px 0;
-  border-bottom: 1px solid #F1F5F9;
+  border-bottom: 1px solid var(--fondo);
 }
 
 .row-info:last-child {
@@ -179,15 +273,18 @@ body {
 
 .label-muted {
   font-size: 13px;
-  color: #64748B;
+  color: var(--texto-suave);
 }
 
 .value {
   font-size: 14px;
   font-weight: 600;
-  color: #0F172A;
+  color: var(--texto);
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
+/* ---------- Mis pedidos ---------- */
 .lista-pedidos {
   display: flex;
   flex-direction: column;
@@ -195,28 +292,35 @@ body {
 }
 
 .pedido-card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  border-radius: 10px;
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
   padding: 14px 16px;
+  transition: box-shadow 0.15s;
+}
+
+.pedido-card:hover {
+  box-shadow: var(--sombra);
 }
 
 .pedido-card-alerta {
-  border-color: #F97316;
-  background: #FFF7ED;
+  border-color: var(--naranja);
+  background: var(--naranja-claro);
 }
 
 .pedido-card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-bottom: 4px;
 }
 
 .pedido-cliente {
   font-size: 15px;
   font-weight: 600;
-  color: #0F172A;
+  color: var(--texto);
+  overflow-wrap: anywhere;
 }
 
 .pedido-estado {
@@ -224,22 +328,24 @@ body {
   font-weight: 600;
   padding: 3px 8px;
   border-radius: 6px;
+  white-space: nowrap;
 }
 
 .pedido-producto {
   font-size: 14px;
-  color: #0F172A;
+  color: var(--texto);
   margin-bottom: 2px;
 }
 
 .pedido-meta {
   font-size: 12px;
-  color: #64748B;
+  color: var(--texto-suave);
 }
 
+/* ---------- Estado de mi pedido ---------- */
 .hero {
-  background: #2563EB;
-  color: #FFFFFF;
+  background: var(--azul);
+  color: var(--blanco);
   border-radius: 12px;
   padding: 20px;
   margin-bottom: 16px;
@@ -270,7 +376,7 @@ body {
 .seguimiento-title {
   font-size: 13px;
   font-weight: 700;
-  color: #64748B;
+  color: var(--texto-suave);
   text-transform: uppercase;
   margin: 0 0 14px;
 }
@@ -295,8 +401,8 @@ body {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #E2E8F0;
-  color: #94A3B8;
+  background: var(--borde);
+  color: var(--gris);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -307,8 +413,12 @@ body {
 
 .paso.completado .paso-punto,
 .paso.actual .paso-punto {
-  background: #2563EB;
-  color: #FFFFFF;
+  background: var(--azul);
+  color: var(--blanco);
+}
+
+.paso.actual .paso-punto {
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
 }
 
 .paso:not(:last-child)::before {
@@ -318,28 +428,29 @@ body {
   top: 22px;
   bottom: 0;
   width: 2px;
-  background: #E2E8F0;
+  background: var(--borde);
 }
 
 .paso.completado:not(:last-child)::before {
-  background: #2563EB;
+  background: var(--azul);
 }
 
 .paso-texto-titulo {
   font-size: 14px;
   font-weight: 600;
-  color: #0F172A;
+  color: var(--texto);
 }
 
 .paso.actual .paso-texto-titulo {
-  color: #2563EB;
+  color: var(--azul);
 }
 
 .paso-texto-sub {
   font-size: 12px;
-  color: #64748B;
+  color: var(--texto-suave);
 }
 
+/* ---------- Página de inicio ---------- */
 .landing {
   display: flex;
   flex-direction: column;
@@ -356,13 +467,13 @@ body {
 .landing-title {
   font-size: 24px;
   font-weight: 700;
-  color: #0F172A;
+  color: var(--texto);
   margin: 0 0 10px;
 }
 
 .landing-subtitle {
   font-size: 14px;
-  color: #64748B;
+  color: var(--texto-suave);
   line-height: 1.5;
   margin: 0 0 28px;
   max-width: 300px;
@@ -381,27 +492,27 @@ body {
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
-  border-radius: 10px;
+  background: var(--fondo-suave);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
   padding: 12px 14px;
 }
 
 .landing-feature-icon {
   font-size: 18px;
-  color: #2563EB;
+  color: var(--azul);
   flex-shrink: 0;
 }
 
 .landing-feature-title {
   font-size: 14px;
   font-weight: 600;
-  color: #0F172A;
+  color: var(--texto);
 }
 
 .landing-feature-desc {
   font-size: 12px;
-  color: #64748B;
+  color: var(--texto-suave);
 }
 
 .landing-cta {
@@ -411,7 +522,127 @@ body {
   width: 100%;
 }
 
-/* ===== Vista de escritorio (pantallas anchas) ===== */
+/* ---------- Registrar pedido: formulario + alerta ---------- */
+.registrar-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.panel-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin: 0 0 14px;
+}
+
+/* ---------- Alerta de retrasos (modelo de ML en Streamlit) ---------- */
+.simulador {
+  padding-top: 24px;
+  border-top: 1px solid var(--borde);
+}
+
+.simulador-titulo {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--texto);
+  margin: 0 0 6px;
+}
+
+.simulador-texto {
+  font-size: 14px;
+  color: var(--texto-suave);
+  line-height: 1.45;
+  margin: 0 0 14px;
+}
+
+.simulador-marco {
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--fondo-suave);
+}
+
+.simulador iframe {
+  display: block;
+  width: 100%;
+  height: 1150px;
+  border: 0;
+}
+
+.simulador-link {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--azul);
+  text-decoration: none;
+}
+
+.simulador-link:hover {
+  text-decoration: underline;
+}
+
+/* =========================================================
+   Celulares muy pequeños (hasta 359px)
+   ========================================================= */
+@media (max-width: 359px) {
+  .content {
+    padding: 20px 14px 12px;
+  }
+
+  .row {
+    flex-direction: column; /* precio y adelanto uno debajo del otro */
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .tab {
+    font-size: 11px;
+  }
+}
+
+/* =========================================================
+   Tablet (desde 600px)
+   ========================================================= */
+@media (min-width: 600px) {
+  body {
+    padding: 24px 0;
+  }
+
+  .phone {
+    max-width: 640px;
+    min-height: calc(100vh - 48px);
+    min-height: calc(100dvh - 48px);
+    border-radius: 16px;
+    box-shadow: var(--sombra);
+    overflow: clip;
+  }
+
+  .content {
+    padding: 32px 32px 20px;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .lista-pedidos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .simulador iframe {
+    height: 1000px;
+  }
+}
+
+/* =========================================================
+   Escritorio (desde 900px): menú arriba
+   ========================================================= */
 @media (min-width: 900px) {
   body {
     align-items: flex-start;
@@ -422,17 +653,21 @@ body {
     max-width: 960px;
     width: 100%;
     min-height: 100vh;
+    border-radius: 0;
     box-shadow: none;
+    justify-content: flex-start;
   }
 
   .tabbar {
     order: -1;
+    top: 0;
+    bottom: auto;
     flex-direction: row;
     justify-content: flex-start;
     gap: 32px;
     padding: 18px 40px;
     border-top: none;
-    border-bottom: 1px solid #E2E8F0;
+    border-bottom: 1px solid var(--borde);
   }
 
   .tab {
@@ -457,8 +692,6 @@ body {
   }
 
   .lista-pedidos {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
     gap: 14px;
   }
 
@@ -480,45 +713,50 @@ body {
     max-width: 320px;
     align-self: center;
   }
-}
 
-/* ===== Alerta de retrasos (modelo de ML en Streamlit) ===== */
-.simulador {
-  margin-top: 28px;
-  padding-top: 20px;
-  border-top: 1px solid #E2E8F0;
-}
-
-.simulador-titulo {
-  font-size: 18px;
-  font-weight: 700;
-  color: #0F172A;
-  margin: 0 0 6px;
-}
-
-.simulador-texto {
-  font-size: 14px;
-  color: #64748B;
-  line-height: 1.4;
-  margin: 0 0 14px;
-}
-
-.simulador iframe {
-  width: 100%;
-  height: 1150px;
-  border: 1px solid #E2E8F0;
-  border-radius: 12px;
-}
-
-.simulador-link {
-  display: inline-block;
-  margin-top: 8px;
-  font-size: 13px;
-  color: #2563EB;
-}
-
-@media (min-width: 900px) {
   .simulador iframe {
     height: 950px;
+  }
+}
+
+/* =========================================================
+   Escritorio ancho (desde 1100px): formulario y alerta lado a lado
+   ========================================================= */
+@media (min-width: 1100px) {
+  .phone {
+    max-width: 1200px;
+  }
+
+  .content {
+    max-width: 760px;
+  }
+
+  .content--registrar {
+    max-width: 1180px;
+  }
+
+  .registrar-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .registrar-layout .panel {
+    background: var(--blanco);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    padding: 24px;
+  }
+
+  .simulador iframe {
+    height: 1100px;
+  }
+}
+
+/* Menos animaciones para quien lo pida en su sistema */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
   }
 }
