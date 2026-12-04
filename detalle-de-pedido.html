@@ -74,78 +74,89 @@
       btn.style.cursor = "default";
     }
 
-    if (id) {
-      const pedido = obtenerPedidoPorId(id);
+    // Si llega con ?id= (desde Mis Pedidos) muestra ese pedido.
+    // Si se abre desde el menú, muestra el último pedido registrado.
+    const todos = obtenerPedidos();
+    const pedido = id ? obtenerPedidoPorId(id) : todos[todos.length - 1];
+    const aviso = !id && pedido
+      ? '<p class="subtitle">Mostrando tu último pedido registrado. Elige otro en <a href="mis-pedidos.html">Mis Pedidos</a>.</p>'
+      : "";
 
-      if (pedido) {
-        const estado = calcularEstadoDemora(pedido.fechaPedido, pedido.proveedor, pedido.estadoActual, new Date());
+    if (pedido) {
+      const estado = calcularEstadoDemora(pedido.fechaPedido, pedido.proveedor, pedido.estadoActual, new Date());
 
-        contenido.innerHTML = `
-          <a href="mis-pedidos.html" class="back-link">&larr; Mis pedidos</a>
-          <h1 class="title">Detalle de pedido</h1>
+      contenido.innerHTML = `
+        <a href="mis-pedidos.html" class="back-link">&larr; Mis pedidos</a>
+        <h1 class="title">Detalle de pedido</h1>
+        ${aviso}
 
-          <div class="card">
-            <div class="row-info">
-              <span class="label-muted">Cliente</span>
-              <span class="value">${escapar(pedido.cliente)}</span>
-            </div>
-            <div class="row-info">
-              <span class="label-muted">Producto</span>
-              <span class="value">${escapar(pedido.producto)}</span>
-            </div>
-            <div class="row-info">
-              <span class="label-muted">Proveedor</span>
-              <span class="value">${escapar(pedido.proveedor)}</span>
-            </div>
-            <div class="row-info">
-              <span class="label-muted">Fecha del pedido</span>
-              <span class="value">${escapar(pedido.fechaPedido || "sin fecha")}</span>
-            </div>
-            <div class="row-info">
-              <span class="label-muted">Estado</span>
-              <span class="value">${escapar(pedido.estadoActual)} · ${escapar(estado)}</span>
-            </div>
+        <div class="card">
+          <div class="row-info">
+            <span class="label-muted">Cliente</span>
+            <span class="value">${escapar(pedido.cliente)}</span>
           </div>
-
-          <div class="card">
-            <h2 class="card-title">Resumen financiero</h2>
-            <div class="row-info">
-              <span class="label-muted">Precio total</span>
-              <span class="value">${dinero(pedido.precioTotal)}</span>
-            </div>
-            <div class="row-info">
-              <span class="label-muted">Monto adelantado</span>
-              <span class="value">${dinero(pedido.montoAdelantado)}</span>
-            </div>
-            <div class="saldo-box">
-              <span class="saldo-label">Saldo pendiente</span>
-              <span id="saldo-pendiente" class="saldo-monto">calculando...</span>
-            </div>
+          <div class="row-info">
+            <span class="label-muted">Producto</span>
+            <span class="value">${escapar(pedido.producto)}</span>
           </div>
+          <div class="row-info">
+            <span class="label-muted">Proveedor</span>
+            <span class="value">${escapar(pedido.proveedor)}</span>
+          </div>
+          <div class="row-info">
+            <span class="label-muted">Fecha del pedido</span>
+            <span class="value">${escapar(pedido.fechaPedido || "sin fecha")}</span>
+          </div>
+          <div class="row-info">
+            <span class="label-muted">Estado</span>
+            <span class="value">${escapar(pedido.estadoActual)} · ${escapar(estado)}</span>
+          </div>
+        </div>
 
-          <button id="btn-pagado" type="button" class="btn-primary">Marcar como pagado</button>
-        `;
+        <div class="card">
+          <h2 class="card-title">Resumen financiero</h2>
+          <div class="row-info">
+            <span class="label-muted">Precio total</span>
+            <span class="value">${dinero(pedido.precioTotal)}</span>
+          </div>
+          <div class="row-info">
+            <span class="label-muted">Monto adelantado</span>
+            <span class="value">${dinero(pedido.montoAdelantado)}</span>
+          </div>
+          <div class="saldo-box">
+            <span class="saldo-label">Saldo pendiente</span>
+            <span id="saldo-pendiente" class="saldo-monto">calculando...</span>
+          </div>
+        </div>
 
-        actualizarSaldo(pedido);
+        <button id="btn-pagado" type="button" class="btn-primary">Marcar como pagado</button>
+      `;
 
-        const btn = document.getElementById("btn-pagado");
-        if (pedido.pagado) {
+      actualizarSaldo(pedido);
+
+      const btn = document.getElementById("btn-pagado");
+      if (pedido.pagado) {
+        marcarBotonPagado(btn);
+      }
+      btn.addEventListener("click", () => {
+        const actualizado = actualizarPedido(pedido.id, { pagado: true });
+        if (actualizado) {
+          actualizarSaldo(actualizado);
           marcarBotonPagado(btn);
         }
-        btn.addEventListener("click", () => {
-          const actualizado = actualizarPedido(pedido.id, { pagado: true });
-          if (actualizado) {
-            actualizarSaldo(actualizado);
-            marcarBotonPagado(btn);
-          }
-        });
-      } else {
-        contenido.innerHTML = `
-          <a href="mis-pedidos.html" class="back-link">&larr; Mis pedidos</a>
-          <h1 class="title">Detalle de pedido</h1>
-          <p class="label-muted">No se encontró ese pedido. Vuelve a <a href="mis-pedidos.html">Mis Pedidos</a> y elige otro.</p>
-        `;
-      }
+      });
+    } else if (id) {
+      contenido.innerHTML = `
+        <a href="mis-pedidos.html" class="back-link">&larr; Mis pedidos</a>
+        <h1 class="title">Detalle de pedido</h1>
+        <p class="label-muted">No se encontró ese pedido. Vuelve a <a href="mis-pedidos.html">Mis Pedidos</a> y elige otro.</p>
+      `;
+    } else {
+      contenido.innerHTML = `
+        <a href="mis-pedidos.html" class="back-link">&larr; Mis pedidos</a>
+        <h1 class="title">Detalle de pedido</h1>
+        <p class="label-muted">Todavía no hay pedidos. <a href="registrar-pedido.html">Registra el primero</a>.</p>
+      `;
     }
   </script>
 </body>
