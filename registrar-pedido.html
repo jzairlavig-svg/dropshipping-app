@@ -58,6 +58,14 @@
 
         <button type="submit" class="btn-primary">Guardar pedido</button>
       </form>
+
+      <!-- Alerta de retrasos: modelo de machine learning de AlToque (app en Streamlit) -->
+      <section id="simulador" class="simulador">
+        <h2 class="simulador-titulo">¿Tu pedido llegará a tiempo?</h2>
+        <p class="simulador-texto">Ingresa los datos del envío y pulsa Calcular: AlToque te dice al instante si tiene riesgo de retraso.</p>
+        <iframe src="https://altoque-riesgo-uezgxo8kbnwkygrfbyvpkq.streamlit.app/?embed=true" title="Alerta de retrasos de AlToque" loading="lazy"></iframe>
+        <a class="simulador-link" href="https://altoque-riesgo-uezgxo8kbnwkygrfbyvpkq.streamlit.app/" target="_blank" rel="noopener">¿No carga? Abrir la alerta en otra pestaña</a>
+      </section>
     </main>
 
     <nav class="tabbar">
