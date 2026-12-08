@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B1220" />
+  <title>Iniciar sesión · AlToque</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body>
+  <div class="acceso">
+    <aside class="acceso-marca">
+      <a href="index.html" class="logo logo--claro" id="logo-marca"></a>
+      <div>
+        <h2>El panel de control de tus importaciones.</h2>
+        <p>Pedidos, cobros y envíos en un solo lugar.</p>
+        <ul class="acceso-lista" id="beneficios"></ul>
+      </div>
+      <p class="acceso-pie">© 2026 AlToque · Grupo 5</p>
+    </aside>
+
+    <main class="acceso-form">
+      <div class="acceso-caja">
+        <a href="index.html" class="volver" id="volver-inicio"></a>
+        <h1 id="titulo">Bienvenido de nuevo</h1>
+        <p class="sub" id="subtitulo">Ingresa a tu cuenta para ver tus pedidos.</p>
+
+        <div class="pestanas" role="tablist">
+          <button type="button" role="tab" id="tab-entrar" class="activa">Iniciar sesión</button>
+          <button type="button" role="tab" id="tab-registro">Crear cuenta</button>
+        </div>
+
+        <div class="mensaje-error oculto" id="error" role="alert"></div>
+
+        <!-- Iniciar sesión -->
+        <form class="form" id="form-entrar" novalidate>
+          <div class="campo">
+            <label for="correo">Correo electrónico</label>
+            <input type="email" id="correo" placeholder="tucorreo@ejemplo.com" autocomplete="email" />
+          </div>
+          <div class="campo">
+            <label for="clave">Contraseña</label>
+            <input type="password" id="clave" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primario btn-grande btn-bloque">Iniciar sesión</button>
+        </form>
+
+        <!-- Crear cuenta -->
+        <form class="form oculto" id="form-registro" novalidate>
+          <div class="campo">
+            <label for="r-nombre">Nombre completo</label>
+            <input type="text" id="r-nombre" placeholder="Ej. Carlos Mendoza" autocomplete="name" />
+          </div>
+          <div class="campo">
+            <label for="r-empresa">Negocio o empresa <span class="ayuda">(opcional)</span></label>
+            <input type="text" id="r-empresa" placeholder="Ej. Importaciones Mendoza" autocomplete="organization" />
+          </div>
+          <div class="campo">
+            <label for="r-correo">Correo electrónico</label>
+            <input type="email" id="r-correo" placeholder="tucorreo@ejemplo.com" autocomplete="email" />
+          </div>
+          <div class="campo">
+            <label for="r-clave">Contraseña</label>
+            <input type="password" id="r-clave" placeholder="Mínimo 6 caracteres" autocomplete="new-password" />
+          </div>
+          <button type="submit" class="btn btn-primario btn-grande btn-bloque">Crear cuenta</button>
+        </form>
+
+        <div class="separador">o</div>
+        <button type="button" class="btn btn-secundario btn-grande btn-bloque" id="btn-demo">Entrar con la cuenta demo</button>
+        <p class="nota-pequena">Tu cuenta y tus pedidos se guardan en este navegador.</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="auth.js"></script>
+  <script src="reglas.js"></script>
+  <script src="layout.js"></script>
+  <script>
+    // Si ya tiene sesión, pasa directo
+    if (usuarioActual()) window.location.replace(paginaDeRegreso());
+
+    document.getElementById("logo-marca").innerHTML = icono("logo") + "<span>AlToque</span>";
+    document.getElementById("volver-inicio").innerHTML = icono("flecha") + "Volver al inicio";
+    document.getElementById("beneficios").innerHTML = [
+      "Registra pedidos y calcula saldos al instante",
+      "Busca, filtra, edita y elimina pedidos",
+      "Detecta envíos demorados por proveedor",
+      "Alerta de retrasos con machine learning",
+    ].map((t) => `<li>${icono("circuloCheck")}<span>${t}</span></li>`).join("");
+
+    const tabEntrar = document.getElementById("tab-entrar");
+    const tabRegistro = document.getElementById("tab-registro");
+    const formEntrar = document.getElementById("form-entrar");
+    const formRegistro = document.getElementById("form-registro");
+    const caja = document.getElementById("error");
+
+    function mostrarError(texto) {
+      caja.textContent = texto;
+      caja.classList.toggle("oculto", !texto);
+    }
+
+    function cambiarModo(registro) {
+      tabEntrar.classList.toggle("activa", !registro);
+      tabRegistro.classList.toggle("activa", registro);
+      formEntrar.classList.toggle("oculto", registro);
+      formRegistro.classList.toggle("oculto", !registro);
+      document.getElementById("titulo").textContent = registro ? "Crea tu cuenta" : "Bienvenido de nuevo";
+      document.getElementById("subtitulo").textContent = registro
+        ? "Empieza a ordenar tus pedidos en menos de un minuto."
+        : "Ingresa a tu cuenta para ver tus pedidos.";
+      mostrarError("");
+    }
+    tabEntrar.addEventListener("click", () => cambiarModo(false));
+    tabRegistro.addEventListener("click", () => cambiarModo(true));
+    if (new URLSearchParams(location.search).get("modo") === "registro") cambiarModo(true);
+
+    formEntrar.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await iniciarSesion(document.getElementById("correo").value, document.getElementById("clave").value);
+        window.location.href = paginaDeRegreso();
+      } catch (err) {
+        mostrarError(err.message);
+      }
+    });
+
+    formRegistro.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await registrarUsuario({
+          nombre: document.getElementById("r-nombre").value,
+          empresa: document.getElementById("r-empresa").value,
+          correo: document.getElementById("r-correo").value,
+          clave: document.getElementById("r-clave").value,
+        });
+        window.location.href = paginaDeRegreso();
+      } catch (err) {
+        mostrarError(err.message);
+      }
+    });
+
+    document.getElementById("btn-demo").addEventListener("click", () => {
+      entrarDemo();
+      window.location.href = paginaDeRegreso();
+    });
+  </script>
+</body>
+</html>

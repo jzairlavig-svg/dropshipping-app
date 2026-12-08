@@ -2,165 +2,199 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#7C3AED" />
-  <title>Detalle de pedido</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B1220" />
+  <title>Detalle de pedido · AlToque</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+  <script src="auth.js"></script>
+  <script>exigirSesion();</script>
 </head>
 <body>
-  <div class="phone">
-    <main class="content" id="contenido-detalle">
-      <a href="mis-pedidos.html" class="back-link">&larr; Mis pedidos</a>
-      <h1 class="title">Detalle de pedido</h1>
-      <p class="label-muted">Selecciona un pedido desde <a href="mis-pedidos.html">Mis Pedidos</a> para ver su detalle.</p>
-    </main>
-
-    <nav class="tabbar" aria-label="Menú principal">
-      <a href="index.html" class="brand">
-        <span class="brand-logo" aria-hidden="true">📦</span>
-        <span>Gestión de Importación</span>
-      </a>
-      <a href="registrar-pedido.html" class="tab">
-        <span class="icon" aria-hidden="true">＋</span>
-        <span>Registrar</span>
-      </a>
-      <a href="mis-pedidos.html" class="tab">
-        <span class="icon" aria-hidden="true">≡</span>
-        <span>Mis Pedidos</span>
-      </a>
-      <a href="detalle-de-pedido.html" class="tab active" aria-current="page">
-        <span class="icon" aria-hidden="true">▤</span>
-        <span>Detalle</span>
-      </a>
-      <a href="estado-de-mi-pedido.html" class="tab">
-        <span class="icon" aria-hidden="true">◎</span>
-        <span>Estado</span>
-      </a>
-    </nav>
-  </div>
+  <main id="contenido"></main>
 
   <script src="reglas.js"></script>
+  <script src="layout.js"></script>
   <script>
+    montarLayout("detalle", "Detalle de pedido");
+
     const params = new URLSearchParams(window.location.search);
     const id = params.get("id");
-    const contenido = document.getElementById("contenido-detalle");
+    const contenido = document.getElementById("contenido");
+    const volver = `<a href="mis-pedidos.html" class="volver">${icono("flecha")}Mis pedidos</a>`;
 
-    // Evita que un texto escrito por el usuario rompa la página
-    function escapar(texto) {
-      return String(texto ?? "").replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-      }[c]));
-    }
-
-    // Muestra un monto con 2 decimales, aunque venga vacío o como texto
-    function dinero(valor) {
-      const n = parseFloat(valor);
-      return isNaN(n) ? "—" : "$" + n.toFixed(2);
-    }
-
-    function actualizarSaldo(pedidoActual) {
-      const saldo = calcularSaldoPendiente(
-        pedidoActual.precioTotal,
-        pedidoActual.montoAdelantado,
-        pedidoActual.pagado
-      );
-      const el = document.getElementById("saldo-pendiente");
-      el.textContent = saldo === null ? "Datos incompletos" : "$" + saldo.toFixed(2);
-    }
-
-    function marcarBotonPagado(btn) {
-      btn.textContent = "Pagado ✓";
-      btn.style.background = "#16A34A";
-      btn.disabled = true;
-      btn.style.cursor = "default";
-    }
-
-    // Si llega con ?id= (desde Mis Pedidos) muestra ese pedido.
+    // Si llega con ?id= (desde Mis pedidos) muestra ese pedido.
     // Si se abre desde el menú, muestra el último pedido registrado.
-    const todos = obtenerPedidos();
-    const pedido = id ? obtenerPedidoPorId(id) : todos[todos.length - 1];
-    const aviso = !id && pedido
-      ? '<p class="subtitle">Mostrando tu último pedido registrado. Elige otro en <a href="mis-pedidos.html">Mis Pedidos</a>.</p>'
-      : "";
+    function buscarPedido() {
+      if (id) return obtenerPedidoPorId(id);
+      const todos = obtenerPedidos();
+      return todos.reduce((ultimo, p) => (!ultimo || p.id > ultimo.id ? p : ultimo), null);
+    }
 
-    if (pedido) {
-      const estado = calcularEstadoDemora(pedido.fechaPedido, pedido.proveedor, pedido.estadoActual, new Date());
+    function vista(pedido) {
+      const saldo = calcularSaldoPendiente(pedido.precioTotal, pedido.montoAdelantado, pedido.pagado);
+      const demora = calcularEstadoDemora(pedido.fechaPedido, pedido.proveedor, pedido.estadoActual, new Date());
+      const llegada = calcularFechaEstimada(pedido.fechaPedido, pedido.proveedor);
+      const precio = parseFloat(pedido.precioTotal);
+      const avance = pedido.pagado ? 100 : (precio > 0 ? Math.min(100, (parseFloat(pedido.montoAdelantado) / precio) * 100) : 0);
 
       contenido.innerHTML = `
-        <a href="mis-pedidos.html" class="back-link">&larr; Mis pedidos</a>
-        <h1 class="title">Detalle de pedido</h1>
-        ${aviso}
-
-        <div class="card">
-          <div class="row-info">
-            <span class="label-muted">Cliente</span>
-            <span class="value">${escapar(pedido.cliente)}</span>
+        ${volver}
+        ${!id ? '<div class="aviso">Mostrando tu último pedido registrado. Elige otro en <a href="mis-pedidos.html">Mis pedidos</a>.</div>' : ""}
+        <div class="pagina-cabecera">
+          <div>
+            <p style="margin:0 0 4px">Pedido #${pedido.id}</p>
+            <h1>${escapar(pedido.cliente)}</h1>
+            <div class="detalle-cab">
+              ${insignia(pedido.estadoActual, claseEstado(pedido.estadoActual))}
+              ${insignia(demora, claseDemora(demora))}
+              ${pedido.pagado ? insignia("Pagado", "ok") : insignia("Pago pendiente", "neutro")}
+            </div>
           </div>
-          <div class="row-info">
-            <span class="label-muted">Producto</span>
-            <span class="value">${escapar(pedido.producto)}</span>
-          </div>
-          <div class="row-info">
-            <span class="label-muted">Proveedor</span>
-            <span class="value">${escapar(pedido.proveedor)}</span>
-          </div>
-          <div class="row-info">
-            <span class="label-muted">Fecha del pedido</span>
-            <span class="value">${escapar(pedido.fechaPedido || "sin fecha")}</span>
-          </div>
-          <div class="row-info">
-            <span class="label-muted">Estado</span>
-            <span class="value">${escapar(pedido.estadoActual)} · ${escapar(estado)}</span>
+          <div class="acciones">
+            <button type="button" class="btn btn-secundario" id="btn-editar">${icono("lapiz")}Editar</button>
+            <a class="btn btn-secundario" href="estado-de-mi-pedido.html?id=${pedido.id}">${icono("camion")}Seguimiento</a>
+            <button type="button" class="btn btn-peligro" id="btn-eliminar">${icono("basura")}Eliminar</button>
           </div>
         </div>
 
-        <div class="card">
-          <h2 class="card-title">Resumen financiero</h2>
-          <div class="row-info">
-            <span class="label-muted">Precio total</span>
-            <span class="value">${dinero(pedido.precioTotal)}</span>
-          </div>
-          <div class="row-info">
-            <span class="label-muted">Monto adelantado</span>
-            <span class="value">${dinero(pedido.montoAdelantado)}</span>
-          </div>
-          <div class="saldo-box">
-            <span class="saldo-label">Saldo pendiente</span>
-            <span id="saldo-pendiente" class="saldo-monto">calculando...</span>
-          </div>
-        </div>
+        <div class="rejilla-registrar">
+          <section class="tarjeta">
+            <div class="tarjeta-cab"><h2>Datos del pedido</h2></div>
+            <div class="tarjeta-cuerpo">
+              <div class="datos">
+                <div class="dato-fila"><small>Cliente</small><span>${escapar(pedido.cliente)}</span></div>
+                <div class="dato-fila"><small>Producto</small><span>${escapar(pedido.producto)}</span></div>
+                <div class="dato-fila"><small>Proveedor</small><span>${escapar(pedido.proveedor)}</span></div>
+                <div class="dato-fila"><small>Fecha del pedido</small><span>${fechaBonita(pedido.fechaPedido)}</span></div>
+                <div class="dato-fila"><small>Estado del envío</small><span>${escapar(pedido.estadoActual)}</span></div>
+                <div class="dato-fila"><small>Llegada estimada</small><span>${llegada ? fechaBonita(llegada) : "Sin estimar"}</span></div>
+              </div>
+            </div>
+          </section>
 
-        <button id="btn-pagado" type="button" class="btn-primary">Marcar como pagado</button>
-      `;
+          <section class="tarjeta">
+            <div class="tarjeta-cab"><h2>Resumen financiero</h2></div>
+            <div class="tarjeta-cuerpo">
+              <div class="saldo">
+                <small>Saldo pendiente</small>
+                <b>${saldo === null ? "Datos incompletos" : dinero(saldo)}</b>
+                <div class="progreso"><span style="width:${avance}%"></span></div>
+                <div class="nota" style="color:var(--suave)">Cobrado: ${Math.round(avance)} %</div>
+              </div>
+              <div class="lista-montos" style="margin:8px 0 18px">
+                <div class="dato-fila"><small>Precio total</small><span>${dinero(pedido.precioTotal)}</span></div>
+                <div class="dato-fila"><small>Monto adelantado</small><span>${dinero(pedido.montoAdelantado)}</span></div>
+              </div>
+              ${pedido.pagado
+                ? `<button type="button" class="btn btn-exito btn-bloque" disabled>${icono("check")}Pagado</button>`
+                : `<button type="button" class="btn btn-primario btn-bloque" id="btn-pagado">${icono("check")}Marcar como pagado</button>`}
+            </div>
+          </section>
+        </div>`;
 
-      actualizarSaldo(pedido);
-
-      const btn = document.getElementById("btn-pagado");
-      if (pedido.pagado) {
-        marcarBotonPagado(btn);
+      document.getElementById("btn-editar").addEventListener("click", () => editar(pedido));
+      document.getElementById("btn-eliminar").addEventListener("click", () => borrar(pedido));
+      const btnPagado = document.getElementById("btn-pagado");
+      if (btnPagado) {
+        btnPagado.addEventListener("click", () => {
+          vista(actualizarPedido(pedido.id, { pagado: true }));
+          avisar("Pedido marcado como pagado.");
+        });
       }
-      btn.addEventListener("click", () => {
-        const actualizado = actualizarPedido(pedido.id, { pagado: true });
-        if (actualizado) {
-          actualizarSaldo(actualizado);
-          marcarBotonPagado(btn);
+    }
+
+    function editar(pedido) {
+      contenido.innerHTML = `
+        ${volver}
+        <div class="pagina-cabecera">
+          <div><p style="margin:0 0 4px">Pedido #${pedido.id}</p><h1>Editar pedido</h1></div>
+        </div>
+        <section class="tarjeta" style="max-width:820px">
+          <div class="tarjeta-cab"><div><h2>Datos del pedido</h2><p>Cambia lo que necesites y guarda.</p></div></div>
+          <div class="tarjeta-cuerpo">
+            <form class="form" id="form-editar" novalidate>
+              <div class="fila-2">
+                <div class="campo"><label for="e-cliente">Nombre del cliente</label><input type="text" id="e-cliente" value="${escapar(pedido.cliente)}" /></div>
+                <div class="campo"><label for="e-producto">Producto</label><input type="text" id="e-producto" value="${escapar(pedido.producto)}" /></div>
+              </div>
+              <div class="fila-2">
+                <div class="campo"><label for="e-precio">Precio total</label><div class="con-prefijo"><span>$</span><input type="text" inputmode="decimal" id="e-precio" value="${escapar(pedido.precioTotal)}" /></div></div>
+                <div class="campo"><label for="e-adelanto">Monto adelantado</label><div class="con-prefijo"><span>$</span><input type="text" inputmode="decimal" id="e-adelanto" value="${escapar(pedido.montoAdelantado)}" /></div></div>
+              </div>
+              <div class="fila-2">
+                <div class="campo"><label for="e-fecha">Fecha del pedido</label><input type="date" id="e-fecha" max="${fechaISO(new Date())}" value="${escapar(pedido.fechaPedido)}" /></div>
+                <div class="campo"><label for="e-proveedor">Proveedor</label><select id="e-proveedor">${opcionesProveedor(pedido.proveedor)}</select></div>
+              </div>
+              <div class="fila-2">
+                <div class="campo"><label for="e-estado">Estado del envío</label><select id="e-estado">${opcionesEstado(pedido.estadoActual)}</select></div>
+                <div class="campo"><label for="e-pagado">Pago</label>
+                  <select id="e-pagado"><option value="no" ${pedido.pagado ? "" : "selected"}>Pago pendiente</option><option value="si" ${pedido.pagado ? "selected" : ""}>Pagado</option></select>
+                </div>
+              </div>
+              <div class="acciones">
+                <button type="submit" class="btn btn-primario btn-grande">Guardar cambios</button>
+                <button type="button" class="btn btn-secundario btn-grande" id="btn-cancelar">Cancelar</button>
+              </div>
+            </form>
+          </div>
+        </section>`;
+
+      document.getElementById("btn-cancelar").addEventListener("click", () => vista(pedido));
+      document.getElementById("form-editar").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const v = (x) => document.getElementById("e-" + x).value;
+        const cambios = {
+          cliente: v("cliente").trim(),
+          producto: v("producto").trim(),
+          precioTotal: leerMonto(v("precio")),
+          montoAdelantado: leerMonto(v("adelanto")),
+          fechaPedido: v("fecha"),
+          proveedor: v("proveedor"),
+          estadoActual: v("estado"),
+          pagado: v("pagado") === "si",
+        };
+        if (!cambios.cliente || !cambios.producto || isNaN(cambios.precioTotal) || isNaN(cambios.montoAdelantado) || !cambios.fechaPedido) {
+          avisar("Completa todos los campos antes de guardar.", "error");
+          return;
         }
+        if (cambios.fechaPedido > fechaISO(new Date())) {
+          avisar("La fecha del pedido no puede ser futura.", "error");
+          return;
+        }
+        if (cambios.precioTotal <= 0 || cambios.montoAdelantado < 0) {
+          avisar("Revisa los montos: el precio debe ser mayor que 0.", "error");
+          return;
+        }
+        vista(actualizarPedido(pedido.id, cambios));
+        avisar("Cambios guardados.");
+        history.replaceState(null, "", `detalle-de-pedido.html?id=${pedido.id}`);
       });
-    } else if (id) {
-      contenido.innerHTML = `
-        <a href="mis-pedidos.html" class="back-link">&larr; Mis pedidos</a>
-        <h1 class="title">Detalle de pedido</h1>
-        <p class="label-muted">No se encontró ese pedido. Vuelve a <a href="mis-pedidos.html">Mis Pedidos</a> y elige otro.</p>
-      `;
+    }
+
+    async function borrar(pedido) {
+      const ok = await confirmar({
+        titulo: "¿Eliminar este pedido?",
+        mensaje: `Se borrará el pedido de ${pedido.cliente} (${pedido.producto}). Esta acción no se puede deshacer.`,
+      });
+      if (ok && eliminarPedido(pedido.id)) {
+        window.location.href = "mis-pedidos.html";
+      }
+    }
+
+    const pedido = buscarPedido();
+    if (pedido) {
+      params.get("editar") ? editar(pedido) : vista(pedido);
     } else {
-      contenido.innerHTML = `
-        <a href="mis-pedidos.html" class="back-link">&larr; Mis pedidos</a>
-        <h1 class="title">Detalle de pedido</h1>
-        <p class="label-muted">Todavía no hay pedidos. <a href="registrar-pedido.html">Registra el primero</a>.</p>
-      `;
+      contenido.innerHTML = `${volver}
+        <div class="tarjeta"><div class="vacio">
+          <div class="vacio-icono">${icono("documento")}</div>
+          <h3>${id ? "No se encontró ese pedido" : "Todavía no hay pedidos"}</h3>
+          <p>${id ? "Puede que lo hayas eliminado. Vuelve a Mis pedidos y elige otro." : "Registra tu primer pedido para ver su detalle aquí."}</p>
+          <a href="${id ? "mis-pedidos.html" : "registrar-pedido.html"}" class="btn btn-primario">${id ? "Ir a Mis pedidos" : "Registrar pedido"}</a>
+        </div></div>`;
     }
   </script>
 </body>

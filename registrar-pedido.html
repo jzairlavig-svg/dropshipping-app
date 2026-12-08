@@ -2,181 +2,184 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#7C3AED" />
-  <title>Registrar pedido</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B1220" />
+  <title>Registrar pedido · AlToque</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+  <script src="auth.js"></script>
+  <script>exigirSesion();</script>
 </head>
 <body>
-  <div class="phone">
-    <main class="content content--registrar">
-      <h1 class="title">Registrar pedido</h1>
-      <p class="subtitle">Anota el pedido de tu cliente, controla lo que falta cobrar y revisa si corre riesgo de llegar tarde.</p>
-
-      <div class="registrar-layout">
-        <!-- 1. Formulario del pedido -->
-        <section class="panel" aria-labelledby="titulo-datos">
-          <h2 class="panel-title" id="titulo-datos">Datos del pedido</h2>
-
-          <form class="form" novalidate>
-            <div class="field">
-              <label for="cliente">Nombre del cliente</label>
-              <input type="text" id="cliente" placeholder="Ej. Carlos Mendoza" autocomplete="off" required />
-            </div>
-
-            <div class="field">
-              <label for="producto">Producto</label>
-              <input type="text" id="producto" placeholder="Ej. Audífonos Bluetooth Pro" autocomplete="off" required />
-            </div>
-
-            <div class="row">
-              <div class="field">
-                <label for="precio">Precio total</label>
-                <input type="text" id="precio" inputmode="decimal" placeholder="$0.00" autocomplete="off" required />
-              </div>
-              <div class="field">
-                <label for="adelanto">Monto adelantado</label>
-                <input type="text" id="adelanto" inputmode="decimal" placeholder="$0.00" autocomplete="off" required />
-              </div>
-            </div>
-
-            <div class="saldo-box" aria-live="polite">
-              <span class="saldo-label">Saldo pendiente</span>
-              <span class="saldo-monto" id="saldo">$0.00</span>
-              <span class="saldo-nota" id="saldo-nota"></span>
-            </div>
-
-            <div class="row">
-              <div class="field">
-                <label for="fecha">Fecha del pedido</label>
-                <input type="date" id="fecha" required />
-              </div>
-              <div class="field">
-                <label for="proveedor">Proveedor</label>
-                <select id="proveedor">
-                  <option>Shenzhen Dropship Ltd.</option>
-                  <option>AliExpress</option>
-                  <option>1688.com</option>
-                  <option>DHgate</option>
-                  <option>Temu</option>
-                </select>
-              </div>
-            </div>
-
-            <button type="submit" class="btn-primary">Guardar pedido</button>
-          </form>
-        </section>
-
-        <!-- 2. Alerta de retrasos: modelo de machine learning (app en Streamlit) -->
-        <section id="simulador" class="simulador panel" aria-labelledby="titulo-simulador">
-          <h2 class="simulador-titulo" id="titulo-simulador">¿Tu pedido llegará a tiempo?</h2>
-          <p class="simulador-texto">Ingresa los datos del envío y pulsa <strong>Calcular</strong>: el modelo te dice al instante si el pedido tiene riesgo de retraso.</p>
-          <div class="simulador-marco">
-            <iframe src="https://altoque-riesgo-uezgxo8kbnwkygrfbyvpkq.streamlit.app/?embed=true" title="Alerta de retrasos" loading="lazy"></iframe>
-          </div>
-          <a class="simulador-link" href="https://altoque-riesgo-uezgxo8kbnwkygrfbyvpkq.streamlit.app/" target="_blank" rel="noopener">¿No carga? Abrir la alerta en otra pestaña ↗</a>
-        </section>
+  <main>
+    <div class="pagina-cabecera">
+      <div>
+        <h1>Registrar pedido</h1>
+        <p>Anota el pedido de tu cliente y controla cuánto falta cobrar.</p>
       </div>
-    </main>
+    </div>
 
-    <nav class="tabbar" aria-label="Menú principal">
-      <a href="index.html" class="brand">
-        <span class="brand-logo" aria-hidden="true">📦</span>
-        <span>Gestión de Importación</span>
-      </a>
-      <a href="registrar-pedido.html" class="tab active" aria-current="page">
-        <span class="icon" aria-hidden="true">＋</span>
-        <span>Registrar</span>
-      </a>
-      <a href="mis-pedidos.html" class="tab">
-        <span class="icon" aria-hidden="true">≡</span>
-        <span>Mis Pedidos</span>
-      </a>
-      <a href="detalle-de-pedido.html" class="tab">
-        <span class="icon" aria-hidden="true">▤</span>
-        <span>Detalle</span>
-      </a>
-      <a href="estado-de-mi-pedido.html" class="tab">
-        <span class="icon" aria-hidden="true">◎</span>
-        <span>Estado</span>
-      </a>
-    </nav>
-  </div>
+    <div class="rejilla-registrar">
+      <!-- 1. Formulario del pedido -->
+      <section class="tarjeta" aria-labelledby="titulo-datos">
+        <div class="tarjeta-cab">
+          <div><h2 id="titulo-datos">Datos del pedido</h2><p>Todos los campos son obligatorios.</p></div>
+        </div>
+        <div class="tarjeta-cuerpo">
+          <form class="form" id="form-pedido" novalidate>
+            <div class="fila-2">
+              <div class="campo">
+                <label for="cliente">Nombre del cliente</label>
+                <input type="text" id="cliente" placeholder="Ej. Carlos Mendoza" autocomplete="off" />
+              </div>
+              <div class="campo">
+                <label for="producto">Producto</label>
+                <input type="text" id="producto" placeholder="Ej. Audífonos Bluetooth Pro" autocomplete="off" />
+              </div>
+            </div>
+            <div class="fila-2">
+              <div class="campo">
+                <label for="precio">Precio total</label>
+                <div class="con-prefijo"><span>$</span><input type="text" id="precio" inputmode="decimal" placeholder="0.00" autocomplete="off" /></div>
+              </div>
+              <div class="campo">
+                <label for="adelanto">Monto adelantado</label>
+                <div class="con-prefijo"><span>$</span><input type="text" id="adelanto" inputmode="decimal" placeholder="0.00" autocomplete="off" /></div>
+              </div>
+            </div>
+            <div class="fila-2">
+              <div class="campo">
+                <label for="fecha">Fecha del pedido</label>
+                <input type="date" id="fecha" />
+              </div>
+              <div class="campo">
+                <label for="proveedor">Proveedor</label>
+                <select id="proveedor"></select>
+                <span class="ayuda" id="ayuda-proveedor"></span>
+              </div>
+            </div>
+            <div class="acciones">
+              <button type="submit" class="btn btn-primario btn-grande">Guardar pedido</button>
+              <button type="reset" class="btn btn-secundario btn-grande">Limpiar</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 2. Resumen del cobro -->
+      <aside class="columna">
+        <section class="tarjeta">
+          <div class="tarjeta-cab"><div><h2>Resumen del cobro</h2><p>Se actualiza mientras escribes.</p></div></div>
+          <div class="tarjeta-cuerpo">
+            <div class="saldo" aria-live="polite">
+              <small>Saldo pendiente</small>
+              <b id="saldo">$0.00</b>
+              <div class="progreso"><span id="barra" style="width:0%"></span></div>
+              <div class="nota" id="saldo-nota"></div>
+            </div>
+            <div class="lista-montos" style="margin-top:8px">
+              <div class="dato-fila"><small>Precio total</small><span id="r-precio">$0.00</span></div>
+              <div class="dato-fila"><small>Adelanto</small><span id="r-adelanto">$0.00</span></div>
+              <div class="dato-fila"><small>Llegada estimada</small><span id="r-llegada">—</span></div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- 3. Alerta de retrasos: modelo de machine learning (app en Streamlit) -->
+    <section class="tarjeta" id="alerta" style="margin-top:24px" aria-labelledby="titulo-alerta">
+      <div class="tarjeta-cab">
+        <div>
+          <h2 id="titulo-alerta">Alerta de retrasos</h2>
+          <p>Elige una solicitud guardada o ingresa los datos del envío: el modelo estima si tiene riesgo de llegar tarde.</p>
+        </div>
+        <a class="btn btn-secundario" href="https://altoque-riesgo-uezgxo8kbnwkygrfbyvpkq.streamlit.app/" target="_blank" rel="noopener">Abrir en otra pestaña ↗</a>
+      </div>
+      <div class="tarjeta-cuerpo">
+        <div class="marco-app">
+          <iframe src="https://altoque-riesgo-uezgxo8kbnwkygrfbyvpkq.streamlit.app/?embed=true" title="Alerta de retrasos" loading="lazy"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <script src="reglas.js"></script>
+  <script src="layout.js"></script>
   <script>
-    const form = document.querySelector(".form");
-    const campoPrecio = document.getElementById("precio");
-    const campoAdelanto = document.getElementById("adelanto");
-    const campoFecha = document.getElementById("fecha");
-    const textoSaldo = document.getElementById("saldo");
-    const notaSaldo = document.getElementById("saldo-nota");
+    montarLayout("registrar", "Registrar pedido");
 
-    // Acepta "12,50" o "12.50" y quita el signo $
-    function leerMonto(campo) {
-      return parseFloat(campo.value.replace("$", "").replace(",", ".").trim());
-    }
+    const form = document.getElementById("form-pedido");
+    const campo = (id) => document.getElementById(id);
+    const campoFecha = campo("fecha");
+    const campoProveedor = campo("proveedor");
+
+    campoProveedor.innerHTML = opcionesProveedor();
 
     // No se puede registrar un pedido con fecha futura
-    function hoyISO() {
-      const hoy = new Date();
-      hoy.setMinutes(hoy.getMinutes() - hoy.getTimezoneOffset());
-      return hoy.toISOString().slice(0, 10);
-    }
-    campoFecha.max = hoyISO();
-    campoFecha.value = hoyISO();
+    const hoy = fechaISO(new Date());
+    campoFecha.max = hoy;
+    campoFecha.value = hoy;
 
-    // Saldo pendiente en vivo (Regla 1 de reglas.js)
-    function actualizarSaldo() {
-      const precio = leerMonto(campoPrecio);
-      const adelanto = leerMonto(campoAdelanto);
+    // Resumen en vivo (Regla 1 de reglas.js)
+    function actualizarResumen() {
+      const precio = leerMonto(campo("precio").value);
+      const adelanto = leerMonto(campo("adelanto").value);
       const saldo = calcularSaldoPendiente(precio, adelanto, false);
-      textoSaldo.textContent = "$" + (saldo === null ? 0 : saldo).toFixed(2);
-      notaSaldo.textContent = (!isNaN(precio) && !isNaN(adelanto) && adelanto > precio)
+      campo("saldo").textContent = dinero(saldo === null ? 0 : saldo);
+      campo("r-precio").textContent = dinero(isNaN(precio) ? 0 : precio);
+      campo("r-adelanto").textContent = dinero(isNaN(adelanto) ? 0 : adelanto);
+      const pagado = precio > 0 && !isNaN(adelanto) ? Math.min(100, (adelanto / precio) * 100) : 0;
+      campo("barra").style.width = pagado + "%";
+      campo("saldo-nota").textContent = (!isNaN(precio) && !isNaN(adelanto) && adelanto > precio)
         ? "El adelanto es mayor que el precio: revisa los montos."
-        : "";
+        : (pagado > 0 ? `Tu cliente ya pagó el ${Math.round(pagado)} %.` : "");
+      campo("saldo-nota").style.color = adelanto > precio ? "" : "var(--suave)";
+
+      const llegada = calcularFechaEstimada(campoFecha.value, campoProveedor.value);
+      campo("r-llegada").textContent = llegada ? fechaBonita(llegada) : "—";
+      const dias = TIEMPOS_ESTIMADOS[campoProveedor.value];
+      campo("ayuda-proveedor").textContent = dias ? `Entrega estimada: ${dias} días.` : "";
     }
-    campoPrecio.addEventListener("input", actualizarSaldo);
-    campoAdelanto.addEventListener("input", actualizarSaldo);
+    ["precio", "adelanto", "fecha", "proveedor"].forEach((id) => campo(id).addEventListener("input", actualizarResumen));
+    form.addEventListener("reset", () => setTimeout(() => { campoFecha.value = hoy; actualizarResumen(); }));
+    actualizarResumen();
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-
-      const cliente = document.getElementById("cliente").value.trim();
-      const producto = document.getElementById("producto").value.trim();
-      const precioTotal = leerMonto(campoPrecio);
-      const montoAdelantado = leerMonto(campoAdelanto);
+      const cliente = campo("cliente").value.trim();
+      const producto = campo("producto").value.trim();
+      const precioTotal = leerMonto(campo("precio").value);
+      const montoAdelantado = leerMonto(campo("adelanto").value);
       const fechaPedido = campoFecha.value;
-      const proveedor = document.getElementById("proveedor").value;
 
-      if (!cliente || !producto || isNaN(precioTotal) || isNaN(montoAdelantado) || !fechaPedido) {
-        alert("Completa todos los campos antes de guardar.");
+      // Marca en rojo los campos vacíos
+      const faltan = [["cliente", !cliente], ["producto", !producto], ["precio", isNaN(precioTotal)], ["adelanto", isNaN(montoAdelantado)], ["fecha", !fechaPedido]];
+      faltan.forEach(([id, mal]) => campo(id).closest(".campo").classList.toggle("error", mal));
+      if (faltan.some(([, mal]) => mal)) {
+        avisar("Completa todos los campos antes de guardar.", "error");
+        return;
+      }
+      if (fechaPedido > hoy) {
+        avisar("La fecha del pedido no puede ser futura.", "error");
+        return;
+      }
+      if (precioTotal <= 0 || montoAdelantado < 0) {
+        avisar("Revisa los montos: el precio debe ser mayor que 0.", "error");
         return;
       }
 
-      if (fechaPedido > hoyISO()) {
-        alert("La fecha del pedido no puede ser futura.");
-        return;
-      }
-
-      agregarPedido({
-        cliente,
-        producto,
-        precioTotal,
-        montoAdelantado,
-        fechaPedido,
-        proveedor,
+      const nuevo = agregarPedido({
+        cliente, producto, precioTotal, montoAdelantado, fechaPedido,
+        proveedor: campoProveedor.value,
         estadoActual: "En proceso",
         pagado: false,
       });
 
-      alert("Pedido guardado. Puedes verlo en 'Mis Pedidos'.");
+      avisar(`Pedido de ${cliente} guardado.`, "ok", { href: `detalle-de-pedido.html?id=${nuevo.id}`, texto: "Ver pedido" });
       form.reset();
-      campoFecha.value = hoyISO();
-      actualizarSaldo();
     });
   </script>
 </body>

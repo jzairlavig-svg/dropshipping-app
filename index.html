@@ -2,50 +2,140 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#7C3AED" />
-  <title>Sistema de Gestión de Importación</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B1220" />
+  <meta name="description" content="AlToque: gestiona tus pedidos de importación y dropshipping, controla cobros y detecta retrasos a tiempo." />
+  <title>AlToque · Gestión de pedidos de importación</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
-  <div class="phone">
-    <main class="content landing">
-      <div class="landing-logo" aria-hidden="true">📦</div>
-      <h1 class="landing-title">Gestión de Importación</h1>
-      <p class="landing-subtitle">
-        Controla tus pedidos de dropshipping de principio a fin: registra,
-        cobra y haz seguimiento sin depender de una libreta.
-      </p>
+  <header class="sitio-header">
+    <div class="contenedor">
+      <a href="index.html" class="logo" id="logo"></a>
+      <nav class="sitio-nav" aria-label="Secciones">
+        <a href="#funciones">Funciones</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#alerta">Alerta de retrasos</a>
+      </nav>
+      <div class="sitio-acciones" id="acciones-header">
+        <a href="login.html" class="btn btn-secundario">Iniciar sesión</a>
+        <a href="login.html?modo=registro" class="btn btn-primario">Crear cuenta</a>
+      </div>
+    </div>
+  </header>
 
-      <div class="landing-features">
-        <div class="landing-feature">
-          <span class="landing-feature-icon" aria-hidden="true">＋</span>
-          <div>
-            <div class="landing-feature-title">Registra cada pedido</div>
-            <div class="landing-feature-desc">Cliente, producto, adelanto y proveedor en un solo lugar.</div>
-          </div>
+  <section class="hero-sitio">
+    <div class="contenedor">
+      <div>
+        <span class="eyebrow">Para importadores y emprendedores de dropshipping</span>
+        <h1>Tus importaciones bajo control, <span>al toque.</span></h1>
+        <p class="lead">Registra cada pedido, cobra sin errores y entérate a tiempo cuando un envío viene con retraso. Todo en un solo panel, sin libretas ni hojas sueltas.</p>
+        <div class="hero-cta">
+          <a href="login.html?modo=registro" class="btn btn-primario btn-grande">Crear cuenta gratis</a>
+          <a href="login.html" class="btn btn-secundario btn-grande">Ya tengo cuenta</a>
         </div>
-        <div class="landing-feature">
-          <span class="landing-feature-icon" aria-hidden="true">▤</span>
-          <div>
-            <div class="landing-feature-title">Cobra sin errores</div>
-            <div class="landing-feature-desc">El saldo pendiente se calcula solo, nunca a mano.</div>
-          </div>
-        </div>
-        <div class="landing-feature">
-          <span class="landing-feature-icon" aria-hidden="true">◎</span>
-          <div>
-            <div class="landing-feature-title">Detecta demoras a tiempo</div>
-            <div class="landing-feature-desc">Sabe qué pedidos ya se pasaron del tiempo estimado del proveedor y cuáles tienen riesgo de llegar tarde.</div>
-          </div>
-        </div>
+        <div class="hero-nota" id="hero-nota"></div>
       </div>
 
-      <a href="registrar-pedido.html" class="btn-primary landing-cta">Entrar al sistema</a>
-    </main>
-  </div>
+      <div class="vista-previa" aria-hidden="true">
+        <div class="vp-barra"><i></i><i></i><i></i></div>
+        <div class="vp-cuerpo">
+          <div class="vp-kpis">
+            <div class="vp-kpi"><small>Pedidos activos</small><b>24</b></div>
+            <div class="vp-kpi"><small>Por cobrar</small><b>$1,840</b></div>
+            <div class="vp-kpi"><small>Demorados</small><b style="color:#C2410C">3</b></div>
+          </div>
+          <div class="vp-fila"><div><b>Smartwatch Band 8</b><small>Carlos Méndez · 1688.com</small></div><span class="insignia alerta">Demorado</span></div>
+          <div class="vp-fila"><div><b>Auriculares Bluetooth</b><small>María González · AliExpress</small></div><span class="insignia info">En tiempo</span></div>
+          <div class="vp-fila"><div><b>Funda iPhone 15 Pro</b><small>Lucía Herrera · DHgate</small></div><span class="insignia ok">Pagado</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="franja-datos">
+    <div class="contenedor">
+      <div class="dato"><b>30 000</b><span>envíos reales analizados para entrenar la alerta</span></div>
+      <div class="dato"><b>8</b><span>datos del envío que usa el modelo para estimar el riesgo</span></div>
+      <div class="dato"><b>5</b><span>proveedores con tiempo de entrega configurado</span></div>
+      <div class="dato"><b>0</b><span>cálculos a mano: el saldo se calcula solo</span></div>
+    </div>
+  </section>
+
+  <section class="seccion seccion-blanca" id="funciones">
+    <div class="contenedor">
+      <div class="seccion-titulo">
+        <span class="eyebrow">Funciones</span>
+        <h2>Todo lo que necesitas para vender importado</h2>
+        <p>Pensado para el día a día de quien compra en el extranjero y vende en el Perú.</p>
+      </div>
+      <div class="rejilla-3" id="funciones-lista"></div>
+    </div>
+  </section>
+
+  <section class="seccion" id="como-funciona">
+    <div class="contenedor">
+      <div class="seccion-titulo">
+        <span class="eyebrow">Cómo funciona</span>
+        <h2>Empieza en tres pasos</h2>
+      </div>
+      <div class="rejilla-3">
+        <div class="funcion"><div class="paso-num">1</div><h3>Crea tu cuenta</h3><p>Regístrate con tu nombre y correo. Tus pedidos quedan separados de los de otros usuarios.</p></div>
+        <div class="funcion"><div class="paso-num">2</div><h3>Registra tus pedidos</h3><p>Anota cliente, producto, precio, adelanto y proveedor. El saldo pendiente aparece al instante.</p></div>
+        <div class="funcion"><div class="paso-num">3</div><h3>Haz seguimiento</h3><p>Filtra, edita y revisa el estado de cada envío. Los demorados se marcan solos.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion seccion-blanca" id="alerta">
+    <div class="contenedor">
+      <div class="cta-final">
+        <div>
+          <h2>Alerta de retrasos con inteligencia artificial</h2>
+          <p>Un modelo de machine learning, entrenado con 30 000 envíos, estima si un pedido tiene riesgo de llegar tarde antes de que pase.</p>
+        </div>
+        <a href="login.html?modo=registro" class="btn btn-primario btn-grande">Probar ahora</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="sitio-footer">
+    <div class="contenedor">
+      <a href="index.html" class="logo" id="logo-pie"></a>
+      <span>© 2026 AlToque · Proyecto académico del Grupo 5 · Lima, Perú</span>
+    </div>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script src="reglas.js"></script>
+  <script src="layout.js"></script>
+  <script>
+    document.getElementById("logo").innerHTML = icono("logo") + "<span>AlToque</span>";
+    document.getElementById("logo-pie").innerHTML = icono("logo") + "<span>AlToque</span>";
+
+    document.getElementById("hero-nota").innerHTML = ["Sin instalar nada", "Funciona en el celular", "Tus datos separados por cuenta"]
+      .map((t) => `<span>${icono("check")}${t}</span>`).join("");
+
+    const funciones = [
+      ["mas", "Registro de pedidos", "Cliente, producto, precio, adelanto, fecha y proveedor en un formulario simple."],
+      ["dinero", "Cobros sin errores", "El saldo pendiente se calcula solo y nunca queda negativo. Marca un pedido como pagado con un clic."],
+      ["reloj", "Pedidos demorados", "Compara los días transcurridos con el tiempo de cada proveedor y te avisa cuáles se pasaron."],
+      ["buscar", "Búsqueda y filtros", "Encuentra cualquier pedido por cliente o producto, y filtra por estado, proveedor o pago."],
+      ["lapiz", "Editar y eliminar", "Corrige un dato o borra un pedido cuando lo necesites, con confirmación para evitar errores."],
+      ["camion", "Seguimiento del envío", "Línea de tiempo con la fecha estimada de llegada y el estado actual de cada pedido."],
+    ];
+    document.getElementById("funciones-lista").innerHTML = funciones.map(([i, t, d]) =>
+      `<div class="funcion"><div class="funcion-icono">${icono(i)}</div><h3>${t}</h3><p>${d}</p></div>`).join("");
+
+    // Si ya inició sesión, el botón lleva directo al panel
+    const usuario = usuarioActual();
+    if (usuario) {
+      document.getElementById("acciones-header").innerHTML =
+        `<a href="mis-pedidos.html" class="btn btn-primario">Ir a mi panel</a>`;
+    }
+  </script>
 </body>
 </html>

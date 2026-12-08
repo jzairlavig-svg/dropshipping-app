@@ -2,102 +2,215 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#7C3AED" />
-  <title>Mis pedidos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B1220" />
+  <title>Mis pedidos · AlToque</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+  <script src="auth.js"></script>
+  <script>exigirSesion();</script>
 </head>
 <body>
-  <div class="phone">
-    <main class="content">
-      <h1 class="title">Mis pedidos</h1>
-      <p class="subtitle" id="resumen">Toca un pedido para ver su detalle.</p>
-      <div id="lista-pedidos" class="lista-pedidos">
-        <!-- Se llena con JavaScript -->
+  <main>
+    <div class="pagina-cabecera">
+      <div>
+        <h1>Mis pedidos</h1>
+        <p id="saludo">Resumen de tus pedidos de importación.</p>
       </div>
-    </main>
+      <div class="acciones">
+        <button type="button" class="btn btn-secundario" id="btn-exportar"></button>
+      </div>
+    </div>
 
-    <nav class="tabbar" aria-label="Menú principal">
-      <a href="index.html" class="brand">
-        <span class="brand-logo" aria-hidden="true">📦</span>
-        <span>Gestión de Importación</span>
-      </a>
-      <a href="registrar-pedido.html" class="tab">
-        <span class="icon" aria-hidden="true">＋</span>
-        <span>Registrar</span>
-      </a>
-      <a href="mis-pedidos.html" class="tab active" aria-current="page">
-        <span class="icon" aria-hidden="true">≡</span>
-        <span>Mis Pedidos</span>
-      </a>
-      <a href="detalle-de-pedido.html" class="tab">
-        <span class="icon" aria-hidden="true">▤</span>
-        <span>Detalle</span>
-      </a>
-      <a href="estado-de-mi-pedido.html" class="tab">
-        <span class="icon" aria-hidden="true">◎</span>
-        <span>Estado</span>
-      </a>
-    </nav>
-  </div>
+    <section class="kpis" id="kpis" aria-label="Indicadores"></section>
+
+    <section class="tarjeta">
+      <div class="barra-filtros" role="search">
+        <div class="filtro buscar">
+          <span id="icono-buscar"></span>
+          <input type="search" id="f-texto" placeholder="Buscar por cliente o producto" aria-label="Buscar por cliente o producto" />
+        </div>
+        <div class="filtro">
+          <select id="f-estado" aria-label="Estado del envío">
+            <option value="">Todos los estados</option>
+          </select>
+        </div>
+        <div class="filtro">
+          <select id="f-proveedor" aria-label="Proveedor">
+            <option value="">Todos los proveedores</option>
+          </select>
+        </div>
+        <div class="filtro">
+          <select id="f-pago" aria-label="Pago">
+            <option value="">Pagado y pendiente</option>
+            <option value="pendiente">Pago pendiente</option>
+            <option value="pagado">Pagado</option>
+          </select>
+        </div>
+        <div class="filtro">
+          <select id="f-demora" aria-label="Demora">
+            <option value="">Con y sin demora</option>
+            <option value="Demorado">Solo demorados</option>
+            <option value="En tiempo">Solo en tiempo</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-fantasma" id="btn-limpiar">Limpiar</button>
+      </div>
+
+      <div class="tabla-envoltura">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Cliente y producto</th>
+              <th>Proveedor</th>
+              <th>Fecha</th>
+              <th class="num">Total</th>
+              <th class="num">Saldo</th>
+              <th>Pago</th>
+              <th>Envío</th>
+              <th class="celda-acciones">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="filas"></tbody>
+        </table>
+      </div>
+      <div id="vacio"></div>
+      <div class="pie-tabla" id="pie"></div>
+    </section>
+  </main>
 
   <script src="reglas.js"></script>
+  <script src="layout.js"></script>
   <script>
-    const hoy = new Date();
+    montarLayout("pedidos", "Mis pedidos");
 
-    const estiloEstado = {
-      "Demorado": { color: "#F97316", fondo: "#FFF7ED" },
-      "En tiempo": { color: "#2563EB", fondo: "#EFF6FF" },
-      "Sin estimar": { color: "#64748B", fondo: "#F1F5F9" },
-      "Fecha no registrada": { color: "#64748B", fondo: "#F1F5F9" },
-      "Fecha inválida": { color: "#DC2626", fondo: "#FEF2F2" },
+    const usuario = usuarioActual();
+    document.getElementById("saludo").textContent = `Hola, ${usuario.nombre.split(" ")[0]}. Este es el resumen de tus pedidos.`;
+    document.getElementById("icono-buscar").innerHTML = icono("buscar");
+    document.getElementById("btn-exportar").innerHTML = icono("descargar") + "<span>Exportar CSV</span>";
+
+    const f = {
+      texto: document.getElementById("f-texto"),
+      estado: document.getElementById("f-estado"),
+      proveedor: document.getElementById("f-proveedor"),
+      pago: document.getElementById("f-pago"),
+      demora: document.getElementById("f-demora"),
     };
-    const estiloPorDefecto = { color: "#64748B", fondo: "#F1F5F9" };
+    f.estado.innerHTML += ESTADOS_PEDIDO.map((e) => `<option>${e}</option>`).join("");
 
-    // Evita que un texto escrito por el usuario rompa la página
-    function escapar(texto) {
-      return String(texto ?? "").replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-      }[c]));
+    // Calcula datos derivados de cada pedido (saldo y demora)
+    function conCalculos(p) {
+      return {
+        ...p,
+        saldo: calcularSaldoPendiente(p.precioTotal, p.montoAdelantado, p.pagado),
+        demora: calcularEstadoDemora(p.fechaPedido, p.proveedor, p.estadoActual, new Date()),
+      };
     }
 
-    const contenedor = document.getElementById("lista-pedidos");
-    const resumen = document.getElementById("resumen");
-    const pedidos = obtenerPedidos();
+    function pintarKpis(todos) {
+      const activos = todos.filter((p) => p.estadoActual !== "Entregado").length;
+      const porCobrar = todos.reduce((s, p) => s + (p.saldo || 0), 0);
+      const demorados = todos.filter((p) => p.demora === "Demorado").length;
+      const pagados = todos.filter((p) => p.pagado).length;
+      const kpi = (ic, clase, titulo, valor) =>
+        `<div class="kpi"><div class="kpi-icono ${clase}">${icono(ic)}</div><div><small>${titulo}</small><b>${valor}</b></div></div>`;
+      document.getElementById("kpis").innerHTML =
+        kpi("caja", "marca", "Pedidos activos", activos) +
+        kpi("billete", "info", "Por cobrar", dinero(porCobrar)) +
+        kpi("reloj", "alerta", "Demorados", demorados) +
+        kpi("circuloCheck", "ok", "Pagados", `${pagados} de ${todos.length}`);
+    }
 
-    if (pedidos.length === 0) {
-      resumen.textContent = "";
-      contenedor.innerHTML = '<p class="label-muted">Todavía no has registrado ningún pedido. <a href="registrar-pedido.html">Registra el primero</a>.</p>';
-    } else {
-      let demorados = 0;
+    function filtrar(todos) {
+      const texto = f.texto.value.trim().toLowerCase();
+      return todos.filter((p) =>
+        (!texto || `${p.cliente} ${p.producto}`.toLowerCase().includes(texto)) &&
+        (!f.estado.value || p.estadoActual === f.estado.value) &&
+        (!f.proveedor.value || p.proveedor === f.proveedor.value) &&
+        (!f.pago.value || (f.pago.value === "pagado") === Boolean(p.pagado)) &&
+        (!f.demora.value || p.demora === f.demora.value)
+      );
+    }
 
-      pedidos.forEach((p) => {
-        const estado = calcularEstadoDemora(p.fechaPedido, p.proveedor, p.estadoActual, hoy);
-        const estilo = estiloEstado[estado] || estiloPorDefecto;
-        if (estado === "Demorado") demorados++;
+    let visibles = [];
 
-        const card = document.createElement("a");
-        card.href = `detalle-de-pedido.html?id=${encodeURIComponent(p.id)}`;
-        card.style.textDecoration = "none";
-        card.className = "pedido-card";
-        if (estado === "Demorado") card.classList.add("pedido-card-alerta");
+    function pintar() {
+      const todos = obtenerPedidos().map(conCalculos).sort((a, b) => b.id - a.id);
+      pintarKpis(todos);
 
-        card.innerHTML = `
-          <div class="pedido-card-header">
-            <span class="pedido-cliente">${escapar(p.cliente)}</span>
-            <span class="pedido-estado" style="color:${estilo.color}; background:${estilo.fondo}">${escapar(estado)}</span>
-          </div>
-          <div class="pedido-producto">${escapar(p.producto)}</div>
-          <div class="pedido-meta">${escapar(p.proveedor)} · ${escapar(p.fechaPedido || "sin fecha")}</div>
-        `;
-        contenedor.appendChild(card);
+      // Proveedores que existen en los pedidos (sin perder la selección actual)
+      const elegido = f.proveedor.value;
+      const proveedores = [...new Set([...Object.keys(TIEMPOS_ESTIMADOS), ...todos.map((p) => p.proveedor)])];
+      f.proveedor.innerHTML = '<option value="">Todos los proveedores</option>' +
+        proveedores.map((p) => `<option ${p === elegido ? "selected" : ""}>${escapar(p)}</option>`).join("");
+
+      visibles = filtrar(todos);
+      const filas = document.getElementById("filas");
+      filas.innerHTML = visibles.map((p) => `
+        <tr class="${p.demora === "Demorado" ? "fila-alerta" : ""}">
+          <td class="celda-principal"><b><a href="detalle-de-pedido.html?id=${p.id}" style="color:inherit">${escapar(p.cliente)}</a></b><small>${escapar(p.producto)}</small></td>
+          <td data-etiqueta="Proveedor">${escapar(p.proveedor)}</td>
+          <td data-etiqueta="Fecha">${fechaBonita(p.fechaPedido)}</td>
+          <td class="num" data-etiqueta="Total">${dinero(p.precioTotal)}</td>
+          <td class="num" data-etiqueta="Saldo"><b>${p.saldo === null ? "—" : dinero(p.saldo)}</b></td>
+          <td>${p.pagado ? insignia("Pagado", "ok") : insignia("Pendiente", "neutro")}</td>
+          <td>${insignia(p.estadoActual, claseEstado(p.estadoActual))} ${p.demora === "Demorado" ? insignia("Demorado", "alerta") : ""}</td>
+          <td class="celda-acciones">
+            <a class="btn-icono" href="detalle-de-pedido.html?id=${p.id}" title="Ver detalle" aria-label="Ver detalle de ${escapar(p.cliente)}">${icono("ojo")}</a>
+            <a class="btn-icono" href="detalle-de-pedido.html?id=${p.id}&editar=1" title="Editar" aria-label="Editar pedido de ${escapar(p.cliente)}">${icono("lapiz")}</a>
+            <button type="button" class="btn-icono peligro" data-eliminar="${p.id}" title="Eliminar" aria-label="Eliminar pedido de ${escapar(p.cliente)}">${icono("basura")}</button>
+          </td>
+        </tr>`).join("");
+
+      const vacio = document.getElementById("vacio");
+      if (todos.length === 0) {
+        vacio.innerHTML = `<div class="vacio"><div class="vacio-icono">${icono("caja")}</div><h3>Todavía no tienes pedidos</h3><p>Registra tu primer pedido para empezar.</p><a href="registrar-pedido.html" class="btn btn-primario">${icono("mas")}Registrar pedido</a></div>`;
+      } else if (visibles.length === 0) {
+        vacio.innerHTML = `<div class="vacio"><div class="vacio-icono">${icono("buscar")}</div><h3>No hay pedidos con esos filtros</h3><p>Prueba con otra búsqueda o limpia los filtros.</p></div>`;
+      } else {
+        vacio.innerHTML = "";
+      }
+      document.getElementById("pie").innerHTML = todos.length
+        ? `<span>Mostrando ${visibles.length} de ${todos.length} pedidos</span><span>Los pedidos demorados se marcan con una línea naranja.</span>`
+        : "";
+    }
+
+    Object.values(f).forEach((el) => el.addEventListener("input", pintar));
+    document.getElementById("btn-limpiar").addEventListener("click", () => {
+      Object.values(f).forEach((el) => (el.value = ""));
+      pintar();
+    });
+
+    // Eliminar con confirmación
+    document.getElementById("filas").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-eliminar]");
+      if (!btn) return;
+      const pedido = obtenerPedidoPorId(btn.dataset.eliminar);
+      const ok = await confirmar({
+        titulo: "¿Eliminar este pedido?",
+        mensaje: `Se borrará el pedido de ${pedido.cliente} (${pedido.producto}). Esta acción no se puede deshacer.`,
       });
+      if (ok && eliminarPedido(pedido.id)) {
+        avisar("Pedido eliminado.");
+        pintar();
+      }
+    });
 
-      resumen.textContent = `${pedidos.length} pedidos · ${demorados} demorados. Toca uno para ver su detalle.`;
-    }
+    // Exportar a CSV lo que se ve en la tabla (respeta los filtros)
+    document.getElementById("btn-exportar").addEventListener("click", () => {
+      const columnas = ["id", "cliente", "producto", "proveedor", "fechaPedido", "estadoActual", "precioTotal", "montoAdelantado", "saldo", "pagado", "demora"];
+      const celda = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csv = [columnas.join(","), ...visibles.map((p) => columnas.map((c) => celda(p[c])).join(","))].join("\n");
+      const enlace = document.createElement("a");
+      enlace.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+      enlace.download = `pedidos-altoque-${fechaISO(new Date())}.csv`;
+      enlace.click();
+      avisar(`Se exportaron ${visibles.length} pedidos.`);
+    });
+
+    pintar();
   </script>
 </body>
 </html>

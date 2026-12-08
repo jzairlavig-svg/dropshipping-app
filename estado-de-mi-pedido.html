@@ -2,112 +2,135 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#7C3AED" />
-  <title>Estado de mi pedido</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B1220" />
+  <title>Estado del pedido · AlToque</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+  <script src="auth.js"></script>
+  <script>exigirSesion();</script>
 </head>
 <body>
-  <div class="phone">
-    <main class="content">
-      <h1 class="title" style="margin-bottom:16px;">Estado de mi pedido</h1>
-
-      <div class="hero">
-        <div class="hero-eyebrow">Estás siguiendo el envío de:</div>
-        <div class="hero-title" id="producto-nombre">Audífonos Bluetooth Pro</div>
-        <p class="hero-desc" id="hero-mensaje">Tu pedido está en camino.</p>
+  <main>
+    <div class="pagina-cabecera">
+      <div>
+        <h1>Estado del pedido</h1>
+        <p>Sigue el envío paso a paso y actualiza su estado.</p>
       </div>
-
-      <div class="card">
-        <h2 class="seguimiento-title">Seguimiento</h2>
-        <div class="pasos" id="pasos"></div>
+      <div style="min-width:280px">
+        <label for="selector" class="oculto">Pedido</label>
+        <select id="selector" class="selector-pedido" aria-label="Elegir pedido"></select>
       </div>
-    </main>
-
-    <nav class="tabbar" aria-label="Menú principal">
-      <a href="index.html" class="brand">
-        <span class="brand-logo" aria-hidden="true">📦</span>
-        <span>Gestión de Importación</span>
-      </a>
-      <a href="registrar-pedido.html" class="tab">
-        <span class="icon" aria-hidden="true">＋</span>
-        <span>Registrar</span>
-      </a>
-      <a href="mis-pedidos.html" class="tab">
-        <span class="icon" aria-hidden="true">≡</span>
-        <span>Mis Pedidos</span>
-      </a>
-      <a href="detalle-de-pedido.html" class="tab">
-        <span class="icon" aria-hidden="true">▤</span>
-        <span>Detalle</span>
-      </a>
-      <a href="estado-de-mi-pedido.html" class="tab active" aria-current="page">
-        <span class="icon" aria-hidden="true">◎</span>
-        <span>Estado</span>
-      </a>
-    </nav>
-  </div>
+    </div>
+    <div id="contenido"></div>
+  </main>
 
   <script src="reglas.js"></script>
+  <script src="layout.js"></script>
   <script>
-    // Datos de ejemplo del pedido que el cliente está siguiendo
-    const pedidoCliente = {
-      producto: "Audífonos Bluetooth Pro",
-      proveedor: "1688.com",
-      fechaPedido: "2026-08-24",
-      estadoActual: "En tránsito", // En proceso | En tránsito | Listo para entrega
-    };
+    montarLayout("estado", "Estado del pedido");
 
-    const hoy = new Date("2026-09-12");
+    const selector = document.getElementById("selector");
+    const contenido = document.getElementById("contenido");
 
-    document.getElementById("producto-nombre").textContent = pedidoCliente.producto;
-
-    const secuencia = [
-      { clave: "En proceso", titulo: "Pedido enviado al proveedor" },
-      { clave: "En tránsito", titulo: "En tránsito" },
-      { clave: "Listo para entrega", titulo: "Listo para entrega" },
+    const PASOS = [
+      { clave: "En proceso", titulo: "Pedido enviado al proveedor", texto: "El proveedor recibió el pedido y lo está preparando." },
+      { clave: "En tránsito", titulo: "En tránsito", texto: "El paquete salió del proveedor y viene en camino." },
+      { clave: "Listo para entrega", titulo: "Listo para entrega", texto: "El paquete llegó y está listo para entregarse al cliente." },
+      { clave: "Entregado", titulo: "Entregado", texto: "El cliente ya recibió su pedido." },
     ];
 
-    const indiceActual = secuencia.findIndex(
-      (s) => s.clave === pedidoCliente.estadoActual
-    );
+    function pintarSelector(idElegido) {
+      const pedidos = obtenerPedidos().sort((a, b) => b.id - a.id);
+      selector.innerHTML = pedidos.map((p) =>
+        `<option value="${p.id}" ${p.id === idElegido ? "selected" : ""}>#${p.id} · ${escapar(p.cliente)} — ${escapar(p.producto)}</option>`).join("");
+      return pedidos;
+    }
 
-    const pasosDiv = document.getElementById("pasos");
-    secuencia.forEach((paso, i) => {
-      const div = document.createElement("div");
-      let clase = "paso";
-      if (i < indiceActual) clase += " completado";
-      if (i === indiceActual) clase += " completado actual";
-      div.className = clase;
-      div.innerHTML = `
-        <div class="paso-punto">${i <= indiceActual ? "✓" : ""}</div>
-        <div>
-          <div class="paso-texto-titulo">${paso.titulo}</div>
-          ${i === indiceActual ? '<div class="paso-texto-sub">Estado actual</div>' : ""}
+    function pintar(id) {
+      const pedido = obtenerPedidoPorId(id);
+      if (!pedido) return;
+      const demora = calcularEstadoDemora(pedido.fechaPedido, pedido.proveedor, pedido.estadoActual, new Date());
+      const llegada = calcularFechaEstimada(pedido.fechaPedido, pedido.proveedor);
+      const indice = Math.max(0, PASOS.findIndex((s) => s.clave === pedido.estadoActual));
+      const siguiente = PASOS[indice + 1];
+
+      let mensaje = "Tu pedido está en camino, dentro del tiempo estimado.";
+      if (pedido.estadoActual === "Entregado") mensaje = "¡El pedido ya fue entregado al cliente!";
+      else if (pedido.estadoActual === "Listo para entrega") mensaje = "¡El pedido ya está listo para entrega!";
+      else if (demora === "Demorado") mensaje = "El pedido se está demorando más de lo esperado. Conviene consultar con el proveedor.";
+      else if (demora === "Sin estimar") mensaje = "Este proveedor no tiene un tiempo de entrega configurado.";
+
+      contenido.innerHTML = `
+        <div class="hero-seguimiento ${demora === "Demorado" ? "demorado" : ""}">
+          <div>
+            <small>Pedido #${pedido.id} · ${escapar(pedido.cliente)}</small>
+            <h2>${escapar(pedido.producto)}</h2>
+            <p>${mensaje}</p>
+          </div>
+          <div class="hero-fecha">
+            <small>Llegada estimada</small>
+            <b>${llegada ? fechaBonita(llegada) : "Sin estimar"}</b>
+            <span>${escapar(pedido.proveedor)}</span>
+          </div>
         </div>
-      `;
-      pasosDiv.appendChild(div);
-    });
 
-    // Usamos la Regla 2 para decidir el mensaje del hero
-    const estadoDemora = calcularEstadoDemora(
-      pedidoCliente.fechaPedido,
-      pedidoCliente.proveedor,
-      pedidoCliente.estadoActual,
-      hoy
-    );
+        <div class="rejilla-registrar" style="margin-top:24px">
+          <section class="tarjeta">
+            <div class="tarjeta-cab"><h2>Seguimiento</h2>${insignia(demora, claseDemora(demora))}</div>
+            <div class="tarjeta-cuerpo">
+              <div class="linea-tiempo">
+                ${PASOS.map((paso, i) => `
+                  <div class="hito ${i <= indice ? "hecho" : ""} ${i === indice ? "actual" : ""}">
+                    <div class="hito-punto">${i <= indice ? icono("check") : ""}</div>
+                    <div>
+                      <b>${paso.titulo}</b>
+                      <small>${i === indice ? "Estado actual · " : ""}${paso.texto}${i === 0 ? " Fecha: " + fechaBonita(pedido.fechaPedido) + "." : ""}</small>
+                    </div>
+                  </div>`).join("")}
+              </div>
+            </div>
+          </section>
 
-    const hero = document.getElementById("hero-mensaje");
-    if (pedidoCliente.estadoActual === "Listo para entrega") {
-      hero.textContent = "¡Tu pedido ya está listo para entrega!";
-    } else if (estadoDemora === "Demorado") {
-      hero.textContent = "Tu pedido se está demorando más de lo esperado. Estamos consultando con el proveedor.";
-      document.querySelector(".hero").style.background = "#F97316";
+          <section class="tarjeta">
+            <div class="tarjeta-cab"><h2>Actualizar estado</h2></div>
+            <div class="tarjeta-cuerpo">
+              <p style="color:var(--suave);margin-bottom:16px">Cuando el pedido avance, márcalo aquí. El cambio se ve también en Mis pedidos.</p>
+              ${siguiente
+                ? `<button type="button" class="btn btn-primario btn-bloque" id="btn-avanzar">${icono("siguiente")}Pasar a "${siguiente.titulo}"</button>`
+                : `<button type="button" class="btn btn-exito btn-bloque" disabled>${icono("check")}Pedido completado</button>`}
+              <div class="lista-montos" style="margin-top:14px">
+                <div class="dato-fila"><small>Saldo pendiente</small><span>${dinero(calcularSaldoPendiente(pedido.precioTotal, pedido.montoAdelantado, pedido.pagado))}</span></div>
+              </div>
+              <a href="detalle-de-pedido.html?id=${pedido.id}" class="btn btn-secundario btn-bloque" style="margin-top:14px">${icono("documento")}Ver detalle del pedido</a>
+            </div>
+          </section>
+        </div>`;
+
+      const avanzar = document.getElementById("btn-avanzar");
+      if (avanzar) {
+        avanzar.addEventListener("click", () => {
+          actualizarPedido(pedido.id, { estadoActual: siguiente.clave });
+          avisar(`Estado actualizado: ${siguiente.titulo}.`);
+          pintar(pedido.id);
+        });
+      }
+      history.replaceState(null, "", `estado-de-mi-pedido.html?id=${pedido.id}`);
+    }
+
+    // Pedido inicial: el de la dirección (?id=) o el más reciente
+    const idPedido = Number(new URLSearchParams(location.search).get("id"));
+    const pedidos = pintarSelector(idPedido);
+    if (pedidos.length === 0) {
+      selector.parentElement.classList.add("oculto");
+      contenido.innerHTML = `<div class="tarjeta"><div class="vacio"><div class="vacio-icono">${icono("camion")}</div><h3>No hay pedidos para seguir</h3><p>Registra un pedido para ver su seguimiento.</p><a href="registrar-pedido.html" class="btn btn-primario">Registrar pedido</a></div></div>`;
     } else {
-      hero.textContent = "Tu pedido está en camino, dentro del tiempo estimado.";
+      const inicial = pedidos.some((p) => p.id === idPedido) ? idPedido : pedidos[0].id;
+      selector.value = inicial;
+      pintar(inicial);
+      selector.addEventListener("change", () => pintar(Number(selector.value)));
     }
   </script>
 </body>
